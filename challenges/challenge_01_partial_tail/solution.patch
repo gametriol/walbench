@@ -1,0 +1,13 @@
+diff --git a/src/kv_engine.cpp b/src/kv_engine.cpp
+index d3f681f..9298ff7 100644
+--- a/src/kv_engine.cpp
++++ b/src/kv_engine.cpp
+@@ -96,7 +96,7 @@ bool WalKvEngine::replay_file(const std::filesystem::path& p, bool truncate_part
+         } else if (res.status == DecodeStatus::PartialTail) {
+             if (truncate_partial) {
+                 std::error_code ec;
+-                std::filesystem::resize_file(p, offset > 0 ? offset - 1 : 0, ec);
++                std::filesystem::resize_file(p, offset, ec);
+                 recovery_stats_.truncated_bytes += (buf.size() - offset);
+             }
+             break;

@@ -1,0 +1,32 @@
+diff --git a/tests/test_kv_basic.cpp b/tests/test_kv_basic.cpp
+index a47d442..4ec221e 100644
+--- a/tests/test_kv_basic.cpp
++++ b/tests/test_kv_basic.cpp
+@@ -78,4 +78,27 @@ TEST(WalKvBasic, CompactionAcrossRotatedSegment) {
+     std::filesystem::remove(wal.string() + ".0");
+ }
+ 
++TEST(WalKvBasic, PartialTailPreservesPreviousRecordExactSize) {
++    const auto wal = temp_wal("c1_tail");
++    std::size_t good_sz = 0;
++    {
++        walbench::WalKvEngine db;
++        ASSERT_TRUE(db.open(wal));
++        ASSERT_TRUE(db.put("prev_key", "prev_val"));
++        ASSERT_TRUE(db.sync());
++        good_sz = std::filesystem::file_size(wal);
++        ASSERT_TRUE(db.put("partial", "123456"));
++        ASSERT_TRUE(db.sync());
++    }
++    std::filesystem::resize_file(wal, good_sz + 5);
++    {
++        walbench::WalKvEngine db;
++        ASSERT_TRUE(db.open(wal));
++        EXPECT_EQ(db.get("prev_key"), "prev_val");
++        EXPECT_EQ(db.get("partial"), std::nullopt);
++        EXPECT_EQ(std::filesystem::file_size(wal), good_sz);
++    }
++    std::filesystem::remove(wal);
++}
++
+ }  // namespace

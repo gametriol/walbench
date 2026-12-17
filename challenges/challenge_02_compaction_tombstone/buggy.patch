@@ -1,0 +1,15 @@
+diff --git a/src/kv_engine.cpp b/src/kv_engine.cpp
+index 9298ff7..1db4d56 100644
+--- a/src/kv_engine.cpp
++++ b/src/kv_engine.cpp
+@@ -188,9 +188,7 @@ bool WalKvEngine::compact() {
+     ::close(tmp_fd);
+ 
+     std::error_code ec;
+-    if (std::filesystem::exists(base_segment_path_)) {
+-        std::filesystem::remove(base_segment_path_, ec);
+-    }
++    // BUG: forgets to remove base_segment_path_ when dropping tombstones
+     std::filesystem::rename(tmp_path, wal_path_, ec);
+     if (ec) {
+         return false;

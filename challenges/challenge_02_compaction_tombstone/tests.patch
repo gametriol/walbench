@@ -1,0 +1,28 @@
+diff --git a/tests/test_kv_basic.cpp b/tests/test_kv_basic.cpp
+index a47d442..d194678 100644
+--- a/tests/test_kv_basic.cpp
++++ b/tests/test_kv_basic.cpp
+@@ -78,4 +78,23 @@ TEST(WalKvBasic, CompactionAcrossRotatedSegment) {
+     std::filesystem::remove(wal.string() + ".0");
+ }
+ 
++TEST(WalKvBasic, CompactionDoesNotResurrectDeletedKeyFromBaseSegment) {
++    const auto wal = temp_wal("c2_tombstone");
++    {
++        walbench::WalKvEngine db;
++        ASSERT_TRUE(db.open(wal));
++        ASSERT_TRUE(db.put("ephemeral", "secret"));
++        ASSERT_TRUE(db.rotate_segment());
++        ASSERT_TRUE(db.del("ephemeral"));
++        ASSERT_TRUE(db.compact());
++    }
++    {
++        walbench::WalKvEngine db;
++        ASSERT_TRUE(db.open(wal));
++        EXPECT_EQ(db.get("ephemeral"), std::nullopt);
++    }
++    std::filesystem::remove(wal);
++    std::filesystem::remove(wal.string() + ".0");
++}
++
+ }  // namespace
